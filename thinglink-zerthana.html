@@ -1,0 +1,436 @@
+<title>Виртуалды зертхана · ThingLink</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: full-width 360° viewer as the hero, then a single readable column of lecture notes */
+:root{
+  --bg:#f5f8f9; --surface:#ffffff; --ink:#14232b; --muted:#566b76; --line:#d7e2e6;
+  --accent:#0b7f86; --accent-soft:#dff1f2; --warm:#e8742c; --warm-soft:#fdeee3;
+  --viewer:#0e1b21;
+  --f-display:"Manrope","Segoe UI",Arial,sans-serif;
+  --f-body:"Inter","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f181c; --surface:#16232a; --ink:#e4eef1; --muted:#9bb0b9; --line:#29404a;
+  --accent:#3cc3c9; --accent-soft:#163a3e; --warm:#f39a5c; --warm-soft:#3a2618; --viewer:#081014; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f181c; --surface:#16232a; --ink:#e4eef1; --muted:#9bb0b9; --line:#29404a;
+  --accent:#3cc3c9; --accent-soft:#163a3e; --warm:#f39a5c; --warm-soft:#3a2618; --viewer:#081014; color-scheme:dark}
+html{scroll-behavior:smooth}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:28px 18px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,4.4vw,46px);line-height:1.1;margin:.2em 0 .25em;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 .5em;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:700;font-size:19px;margin:1.2em 0 .4em}
+.lead{color:var(--muted);max-width:68ch;margin:0}
+
+/* Viewer */
+.viewer{position:relative;height:min(68vh,600px);min-height:360px;border-radius:14px;overflow:hidden;background:var(--viewer);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.viewer.drag{cursor:grabbing}
+.viewer canvas{display:block;width:100%;height:100%}
+.hs{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:3px solid #fff;color:#fff;font:700 18px/1 var(--f-display);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);padding:0}
+.hs::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hs::after{animation:none;opacity:.5}}
+.hs:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
+.t-text{background:#0b7f86}.t-img{background:#3a63c9}.t-steps{background:#7a4fc4}.t-quiz{background:#e8742c}.t-go{background:#1f9d55;width:auto;border-radius:22px;padding:0 14px;font-size:15px;gap:6px}
+.hs .lbl{white-space:nowrap}
+.bar{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.chip{pointer-events:auto;background:rgba(10,20,25,.72);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:6px 12px;font:600 14px var(--f-body);backdrop-filter:blur(6px)}
+button.chip{cursor:pointer}
+button.chip[aria-pressed="true"]{background:#fff;color:#0e1b21}
+.spacer{flex:1}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(10,20,25,.72);color:#fff;border-radius:20px;padding:6px 14px;font-size:14px;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.panel{position:absolute;right:12px;bottom:12px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:12px;padding:18px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.panel .kind{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.panel h3{margin:.2em 0 .4em;font-size:20px}
+.panel p{margin:.3em 0;font-size:15.5px}
+.panel ol{margin:.3em 0;padding-left:1.3em;font-size:15.5px}
+.panel .close{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;border-radius:50%;background:var(--accent-soft);color:var(--ink);font-size:20px;cursor:pointer}
+.panel svg{width:100%;height:auto;border-radius:8px;background:var(--accent-soft);margin:.4em 0}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{text-align:left;font:500 15px var(--f-body);padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button.ok{border-color:#1f9d55;background:#e3f5ea;color:#11512c}
+.opts button.no{border-color:#c43d3d;background:#fbe6e6;color:#6d1c1c}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0;padding:0;list-style:none;font-size:14.5px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:8px}
+.dot{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:700 11px var(--f-display)}
+
+/* Notes */
+main section{padding-block:34px 6px;border-top:1px solid var(--line);margin-top:34px}
+main section:first-of-type{border-top:0;margin-top:20px}
+.col{max-width:72ch}
+.num{font-family:var(--f-display);color:var(--accent);font-weight:800;margin-right:.35em}
+.steps{counter-reset:s;list-style:none;padding:0;margin:.6em 0;display:grid;gap:10px}
+.steps li{counter-increment:s;position:relative;padding-left:46px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:800 15px/32px var(--f-display);text-align:center}
+.tbl{overflow-x:auto;margin:.8em 0}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15.5px;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:600}
+.note{background:var(--warm-soft);border-left:4px solid var(--warm);padding:12px 16px;border-radius:0 8px 8px 0;margin:1em 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:.6em}
+.grid2>div{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.grid2 h3{margin-top:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:.5em 0 .2em;color:var(--muted)}
+footer{padding-block:40px;color:var(--muted);font-size:14px}
+code{font-size:.92em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+@media (max-width:600px){.viewer{height:70vh}.panel{max-height:calc(100% - 110px)}.hs{width:40px;height:40px}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">ThingLink · практикалық жұмыс</div>
+    <h1>Виртуалды зертхана: 360° тур және интерактивті белгілер</h1>
+    <p class="lead">Төмендегі терезе — ThingLink-те жасалатын виртуалды турдың үлгісі. Тышқанмен (немесе саусақпен) тартып, бөлмені 360° айналдырып қараңыз. Түрлі түсті белгілерді басыңыз, жасыл белгі арқылы келесі зертханаға өтіңіз.</p>
+  </header>
+
+  <div class="viewer" id="viewer" aria-label="360° виртуалды зертхана">
+    <div class="bar">
+      <span class="chip" id="sceneName">Химия зертханасы</span>
+      <span class="spacer"></span>
+      <button class="chip" id="btnRotate" aria-pressed="true" type="button">Автоайналу</button>
+      <button class="chip" id="btnFull" type="button">Толық экран</button>
+    </div>
+    <div class="hint" id="hint">← Тартып айналдырыңыз →</div>
+    <div class="panel" id="panel" hidden></div>
+  </div>
+  <ul class="legend" aria-label="Белгі түрлері">
+    <li><span class="dot t-text">i</span>Мәтін</li>
+    <li><span class="dot t-img">▣</span>Сурет / схема</li>
+    <li><span class="dot t-steps">≡</span>Нұсқаулық (қадамдар)</li>
+    <li><span class="dot t-quiz">?</span>Тест сұрағы</li>
+    <li><span class="dot t-go" style="width:auto;padding:0 8px;border-radius:10px">→</span>Басқа сахнаға өту</li>
+  </ul>
+
+  <main>
+    <section class="col" id="what">
+      <h2><span class="num">1</span>ThingLink деген не?</h2>
+      <p><b>ThingLink</b> — суретке, видеоға және 360° панорамаға интерактивті белгілер (тегтер) қосуға арналған онлайн-платформа. Белгіні басқанда мәтін, сурет, видео, сілтеме немесе аудио ашылады. Платформа Финляндияда әзірленген, браузерде жұмыс істейді, компьютерге бағдарлама орнатудың қажеті жоқ.</p>
+      <p>Білім беруде ThingLink төрт негізгі мақсатқа қолданылады:</p>
+      <div class="grid2">
+        <div><h3>Виртуалды тур</h3>Бірнеше 360° сахнаны бір-бірімен байланыстырып, мектепті, мұражайды немесе кәсіпорынды «аралап шығу».</div>
+        <div><h3>360° суреттер</h3>Бөлменің немесе табиғаттың толық панорамасын көрсету, оқушы жан-жағын өзі қарайды.</div>
+        <div><h3>Интерактивті белгілер</h3>Суреттің кез келген нүктесіне түсіндірме, видео, тест, сілтеме бекіту.</div>
+        <div><h3>Виртуалды зертхана</h3>Құрал-жабдықпен, қауіпсіздік ережесімен және тәжірибе қадамдарымен алдын ала танысу.</div>
+      </div>
+    </section>
+
+    <section class="col" id="tour">
+      <h2><span class="num">2</span>Виртуалды тур жасау</h2>
+      <p><b>Виртуалды тур</b> — өзара байланысқан бірнеше 360° сахнадан тұратын интерактивті жоба. Әр сахнада «өту» белгісі болады, оны басқанда келесі бөлмеге көшесіз. Жоғарыдағы үлгіде екі сахна бар: химия және физика зертханасы.</p>
+      <h3>Жасау қадамдары</h3>
+      <ol class="steps">
+        <li>thinglink.com сайтына тіркеліңіз немесе кіріңіз (мұғалім аккаунты, Google не Microsoft арқылы).</li>
+        <li><b>Create</b> батырмасын басып, виртуалды тур жасауды (<b>Virtual tour</b>) таңдаңыз.</li>
+        <li>Тур сахналарын қосыңыз: әр бөлменің 360° суретін жүктеңіз.</li>
+        <li>Бастапқы сахнаны белгілеңіз — тур сол жерден басталады.</li>
+        <li>Әр сахнада есікке немесе өтетін жерге <b>өту белгісін</b> (transition tag) қойып, қай сахнаға апаратынын таңдаңыз.</li>
+        <li>Әр сахнаға ақпараттық белгілер қосыңыз (3-бөлімді қараңыз).</li>
+        <li><b>Save</b> басып сақтаңыз, содан кейін <b>Share</b> арқылы сілтемені немесе сайтқа ендіру кодын алыңыз.</li>
+      </ol>
+      <div class="note">Тур құрылымын алдымен қағазға сызып алыңыз: қандай бөлмелер бар, қай бөлмеден қайда өтуге болады. Сонда белгілер шатаспайды.</div>
+    </section>
+
+    <section class="col" id="p360">
+      <h2><span class="num">3</span>360° суреттермен жұмыс</h2>
+      <p><b>360° сурет</b> (сфералық панорама) — түсірілген нүктенің айналасын толық көрсететін сурет: алды, арты, екі жағы, жоғары және төмен. Файлда ол <b>эквиректангулярлық проекцияда</b> сақталады: ені биіктігінен дәл 2 есе үлкен (2:1), мысалы 6000 × 3000 пиксель. ThingLink осындай пропорциядағы суретті 360° көрініс ретінде ашады.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Қайдан алуға болады</th><th>Ерекшелігі</th></tr></thead>
+        <tbody>
+          <tr><td>360° камера (Insta360, Ricoh Theta т.б.)</td><td>Бір басумен толық панорама, сапасы жоғары</td></tr>
+          <tr><td>Смартфондағы панорама қосымшалары</td><td>Тегін, бірақ бірнеше кадрды біріктіреді, қозғалғанда жіктер пайда болады</td></tr>
+          <tr><td>Ашық лицензиялы 360° сурет кітапханалары</td><td>Дайын суреттер, лицензиясын тексеру керек</td></tr>
+          <tr><td>ThingLink-тің өз медиа кітапханасы</td><td>Платформа ішінде дайын 360° сахналар бар</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Жақсы 360° сурет түсіру ережелері</h3>
+      <ul>
+        <li>Камераны штативке бөлменің ортасына, көз деңгейіне қойыңыз.</li>
+        <li>Жарық біркелкі болсын, терезеге тура қаратпаңыз.</li>
+        <li>Түсіру кезінде адамдар кадрда жүрмесін.</li>
+        <li>Әр бөлмені бір нүктеден түсіріңіз, сонда тур ауысқанда бағыт жоғалмайды.</li>
+      </ul>
+    </section>
+
+    <section class="col" id="tags">
+      <h2><span class="num">4</span>Интерактивті белгілер қосу</h2>
+      <p><b>Белгі</b> (tag) — суреттің белгілі бір нүктесіне бекітілген батырма. Оқушы оны басқанда қосымша мазмұн ашылады.</p>
+      <ol class="steps">
+        <li>Суретті немесе турды ашып, <b>Edit</b> режиміне өтіңіз.</li>
+        <li>Белгі қоятын жерді басыңыз (мысалы, микроскопты).</li>
+        <li>Мазмұн түрін таңдаңыз: мәтін, сурет, видео, сілтеме, аудио немесе басқа сахнаға өту.</li>
+        <li>Тақырып пен мәтінді жазыңыз, қажет болса файл жүктеңіз немесе сілтеме қойыңыз.</li>
+        <li>Белгінің белгішесі мен түсін таңдаңыз: бір түрдегі белгілер бір түсті болғаны дұрыс.</li>
+        <li>Сақтап, көру режимінде тексеріңіз.</li>
+      </ol>
+      <div class="tbl"><table>
+        <thead><tr><th>Белгі түрі</th><th>Не үшін қолданылады</th><th>Зертханадағы мысал</th></tr></thead>
+        <tbody>
+          <tr><td>Мәтін</td><td>Қысқа түсіндірме, анықтама</td><td>«Тартпа шкаф не үшін керек?»</td></tr>
+          <tr><td>Сурет</td><td>Схема, сызба, жақын кадр</td><td>Колба түрлерінің суреті</td></tr>
+          <tr><td>Видео</td><td>Тәжірибенің көрсетілімі</td><td>Реакция жүру видеосы</td></tr>
+          <tr><td>Сілтеме</td><td>Сыртқы сайт, тест, құжат</td><td>Онлайн тестке сілтеме</td></tr>
+          <tr><td>Аудио</td><td>Мұғалімнің дауыстық түсіндірмесі</td><td>Қауіпсіздік ережесін оқу</td></tr>
+          <tr><td>Сахнаға өту</td><td>Турдағы басқа бөлмеге көшу</td><td>«Физика зертханасына өту»</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note">Бір сахнада 6–10 белгіден артық болмағаны жөн. Белгі көп болса, оқушы шатасады.</div>
+    </section>
+
+    <section class="col" id="lab">
+      <h2><span class="num">5</span>Виртуалды зертхана құру</h2>
+      <p><b>Виртуалды зертхана</b> — нақты зертхананың 360° турлары мен интерактивті белгілерінен құралған оқу ортасы. Оқушы құралдармен, қауіпсіздік ережесімен және тәжірибе барысымен сабаққа дейін танысады, ал тест сұрақтары түсінгенін тексереді.</p>
+      <h3>Құру жоспары</h3>
+      <ol class="steps">
+        <li><b>Мақсат қою.</b> Оқушы зертханада нені білуі керек: құрал атаулары, қауіпсіздік, бір тәжірибенің қадамдары.</li>
+        <li><b>Түсіру.</b> Әр зертхана бөлмесін 360° камерамен немесе телефонмен түсіріңіз.</li>
+        <li><b>Тур құру.</b> Суреттерді ThingLink-ке сахна ретінде жүктеп, өту белгілерімен байланыстырыңыз.</li>
+        <li><b>Құралдарды белгілеу.</b> Әр құралға мәтін немесе сурет белгісін қойыңыз: атауы, қызметі, қалай қолданылады.</li>
+        <li><b>Қауіпсіздік.</b> Өрт сөндіргіш, алғашқы көмек қобдишасы, көзілдірік қасына ереже жазылған белгі қойыңыз.</li>
+        <li><b>Тәжірибе.</b> Қадамдық нұсқаулық пен видео белгісін қосыңыз.</li>
+        <li><b>Тексеру.</b> Тест сұрақтары бар белгі немесе сілтеме қосыңыз.</li>
+        <li><b>Бөлісу.</b> Сілтемені оқушыларға жіберіңіз немесе тақтада көрсетіңіз.</li>
+      </ol>
+      <h3>Жоғарыдағы үлгінің құрылымы</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Сахна</th><th>Белгілер</th></tr></thead>
+        <tbody>
+          <tr><td>Химия зертханасы</td><td>Колбалар (сурет), тартпа шкаф (мәтін), қауіпсіздік ережесі (қадамдар), өрт сөндіргіш (тест), микроскоп (мәтін), өту белгісі</td></tr>
+          <tr><td>Физика зертханасы</td><td>Математикалық маятник (мәтін), электр тізбегі (сурет), оптикалық орындық (мәтін), тәжірибе қадамдары, тест сұрағы, химияға қайту белгісі</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="col" id="pros">
+      <h2><span class="num">6</span>Артықшылықтары мен шектеулері</h2>
+      <div class="grid2">
+        <div><h3>Артықшылықтары</h3><ul>
+          <li>Бағдарлама орнатпай, браузерде жұмыс істейді</li>
+          <li>Компьютерде, планшетте, телефонда ашылады</li>
+          <li>Нақты зертханаға қауіпсіз алдын ала «бару»</li>
+          <li>Мазмұнның көп түрін бір жерге жинайды</li>
+          <li>Оқушылардың өздері де жоба жасай алады</li>
+        </ul></div>
+        <div><h3>Шектеулері</h3><ul>
+          <li>Интернет қажет</li>
+          <li>Кейбір мүмкіндіктер тек ақылы жоспарда</li>
+          <li>Сапалы 360° сурет үшін арнайы камера керек</li>
+          <li>Нақты тәжірибені толық алмастырмайды</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section class="col" id="quiz">
+      <h2><span class="num">7</span>Бақылау сұрақтары</h2>
+      <details><summary>1. ThingLink платформасы не үшін қолданылады?</summary><p>Суретке, видеоға және 360° панорамаға интерактивті белгілер қосып, виртуалды турлар мен интерактивті оқу материалдарын жасау үшін.</p></details>
+      <details><summary>2. 360° суреттің пропорциясы қандай болуы керек?</summary><p>2:1, яғни ені биіктігінен 2 есе үлкен (эквиректангулярлық проекция).</p></details>
+      <details><summary>3. Виртуалды турда сахналар бір-бірімен қалай байланысады?</summary><p>Өту белгісі (transition tag) арқылы: оны басқанда басқа сахна ашылады.</p></details>
+      <details><summary>4. Интерактивті белгінің қандай түрлерін білесіз?</summary><p>Мәтін, сурет, видео, сілтеме, аудио, басқа сахнаға өту.</p></details>
+      <details><summary>5. Виртуалды зертхананың нақты зертханадан қандай артықшылығы бар?</summary><p>Қауіпсіз, кез келген уақытта және кез келген жерден ашылады, оқушы құралдармен және ережемен алдын ала таныса алады.</p></details>
+    </section>
+  </main>
+  <footer>Виртуалды зертхана үлгісі ThingLink турының жұмыс принципін көрсетеді: 360° сахна, интерактивті белгілер және сахналар арасындағы өту.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const W=4096,H=2048;
+/* ---------- drawing helpers for the equirectangular panoramas ---------- */
+function room(c,wall1,wall2,floor){
+  let g=c.createLinearGradient(0,0,0,560);g.addColorStop(0,'#c9d3d6');g.addColorStop(1,'#e9eef0');
+  c.fillStyle=g;c.fillRect(0,0,W,560);
+  g=c.createLinearGradient(0,560,0,1300);g.addColorStop(0,wall1);g.addColorStop(1,wall2);
+  c.fillStyle=g;c.fillRect(0,560,W,740);
+  c.fillStyle='#b7c3c7';c.fillRect(0,552,W,10);
+  for(let x=128;x<W;x+=512){c.fillStyle='#fffbe8';c.fillRect(x,230,260,40);c.fillStyle='rgba(255,250,220,.35)';c.fillRect(x-30,270,320,30);}
+  c.fillStyle=floor;c.fillRect(0,1300,W,748);
+  c.strokeStyle='rgba(0,0,0,.08)';c.lineWidth=3;
+  for(let x=0;x<W;x+=128){c.beginPath();c.moveTo(x,1300);c.lineTo(x,H);c.stroke();}
+  for(let y=1300;y<H;y+=90){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+  c.fillStyle='#5f6f75';c.fillRect(0,1286,W,16);
+}
+function bench(c,x,w,top){
+  top=top||1130;c.fillStyle='#2f3e45';c.fillRect(x,top,w,26);
+  c.fillStyle='#d9dfe1';c.fillRect(x+10,top+26,w-20,140);
+  c.strokeStyle='#a9b4b8';c.lineWidth=4;
+  for(let i=x+10;i<x+w-20;i+=150){c.strokeRect(i+6,top+36,138,120);c.fillStyle='#8a979c';c.fillRect(i+60,top+90,30,6);}
+}
+function text(c,s,x,y,size,col,weight,align){c.font=(weight||'700')+' '+size+'px Arial, sans-serif';c.fillStyle=col;c.textAlign=align||'center';c.fillText(s,x,y);}
+function flask(c,x,base,col){
+  c.fillStyle='rgba(220,240,245,.9)';c.strokeStyle='#5f7f88';c.lineWidth=4;
+  c.beginPath();c.moveTo(x-14,base-130);c.lineTo(x+14,base-130);c.lineTo(x+14,base-80);c.lineTo(x+55,base);c.lineTo(x-55,base);c.lineTo(x-14,base-80);c.closePath();c.fill();c.stroke();
+  c.fillStyle=col;c.beginPath();c.moveTo(x-32,base-45);c.lineTo(x+32,base-45);c.lineTo(x+53,base-3);c.lineTo(x-53,base-3);c.closePath();c.fill();
+}
+function beaker(c,x,base,col){c.fillStyle='rgba(220,240,245,.9)';c.strokeStyle='#5f7f88';c.lineWidth=4;c.fillRect(x-35,base-90,70,90);c.strokeRect(x-35,base-90,70,90);c.fillStyle=col;c.fillRect(x-33,base-50,66,48);}
+function tubes(c,x,base){c.fillStyle='#6b4f3a';c.fillRect(x-90,base-50,180,14);c.fillRect(x-90,base-12,180,12);
+  const cols=['#e94f64','#3a8fd9','#f2c230','#43b36b','#9b59b6'];
+  cols.forEach((k,i)=>{const tx=x-72+i*36;c.fillStyle='rgba(220,240,245,.95)';c.fillRect(tx,base-120,20,108);c.fillStyle=k;c.fillRect(tx,base-60,20,48);});}
+function door(c,x,label,col){
+  c.fillStyle='#7a5a3e';c.fillRect(x,760,300,540);c.fillStyle='#8f6c4c';c.fillRect(x+20,780,260,520);
+  c.fillStyle='#d9c27a';c.beginPath();c.arc(x+250,1050,14,0,7);c.fill();
+  c.fillStyle=col;c.fillRect(x-20,680,340,64);text(c,label,x+150,724,34,'#fff');
+}
+
+function drawChem(){
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  room(c,'#e6f0ee','#d3e3e0','#c9d1cf');
+  // 0-1024: bench with glassware
+  bench(c,60,920);
+  flask(c,200,1130,'#3a8fd9');flask(c,340,1130,'#e94f64');beaker(c,470,1130,'#43b36b');tubes(c,650,1130);flask(c,860,1130,'#f2c230');
+  c.fillStyle='#ffffff';c.fillRect(150,700,700,260);c.strokeStyle='#9fb0b5';c.lineWidth=6;c.strokeRect(150,700,700,260);
+  text(c,'Зертханалық ыдыстар',500,770,44,'#14232b');
+  text(c,'колба · стақан · пробирка',500,840,34,'#56707a','500');
+  text(c,'Әр ыдысты өз мақсатында қолдан!',500,910,30,'#0b7f86','600');
+  // 1024-2048: board + fume hood
+  c.fillStyle='#24443f';c.fillRect(1090,640,560,400);c.fillStyle='#8a6b45';c.fillRect(1080,1040,580,18);
+  text(c,'2H₂ + O₂ → 2H₂O',1370,760,46,'#f2f7f5','600');
+  const el=[['H','1'],['He','2'],['Li','3'],['C','6'],['N','7'],['O','8']];
+  el.forEach((e,i)=>{const bx=1120+i*86;c.strokeStyle='#cfe3dd';c.lineWidth=3;c.strokeRect(bx,820,76,90);text(c,e[1],bx+38,848,20,'#cfe3dd','500');text(c,e[0],bx+38,894,38,'#ffffff');});
+  text(c,'Сабақ тақырыбы: Су синтезі',1370,990,30,'#ffd166','600');
+  c.fillStyle='#bcc8cc';c.fillRect(1720,620,300,680);c.fillStyle='#a5d2d8';c.fillRect(1745,700,250,330);
+  c.strokeStyle='#7d8f94';c.lineWidth=6;c.strokeRect(1745,700,250,330);c.fillStyle='#ffffff';c.fillRect(1745,1040,250,20);
+  c.fillStyle='#6e8086';c.fillRect(1745,1060,250,240);flask(c,1870,1030,'#9b59b6');
+  text(c,'ТАРТПА ШКАФ',1870,670,30,'#2c3d43');
+  // 2048-3072: window + safety
+  c.fillStyle='#b9dff5';c.fillRect(2150,640,420,380);c.strokeStyle='#ffffff';c.lineWidth=16;c.strokeRect(2150,640,420,380);
+  c.beginPath();c.moveTo(2360,640);c.lineTo(2360,1020);c.moveTo(2150,830);c.lineTo(2570,830);c.stroke();
+  c.fillStyle='#8cc084';c.fillRect(2158,930,404,82);
+  c.fillStyle='#fff4d6';c.fillRect(2640,640,330,380);c.strokeStyle='#e8742c';c.lineWidth=8;c.strokeRect(2640,640,330,380);
+  text(c,'ҚАУІПСІЗДІК',2805,700,36,'#c0561a');
+  ['Көзілдірік киіңіз','Халат киіңіз','Иіскемеңіз','Тамақ ішпеңіз'].forEach((s,i)=>text(c,'• '+s,2665,770+i*58,30,'#3a2a1a','500','left'));
+  c.fillStyle='#d62f2f';c.beginPath();c.roundRect?c.roundRect(2700,1080,90,200,30):c.rect(2700,1080,90,200);c.fill();
+  c.fillStyle='#222';c.fillRect(2720,1050,50,40);c.fillStyle='#fff';c.fillRect(2710,1160,70,40);
+  c.fillStyle='#ffffff';c.fillRect(2860,1100,110,90);c.fillStyle='#1f9d55';c.fillRect(2905,1112,20,66);c.fillRect(2882,1135,66,20);
+  // 3072-4096: microscope desk + door
+  bench(c,3110,460,1150);
+  c.fillStyle='#2d3a40';c.fillRect(3280,1120,120,30);c.fillRect(3320,980,26,150);
+  c.save();c.translate(3350,960);c.rotate(-.5);c.fillRect(-18,-90,36,120);c.restore();c.fillStyle='#4b5d64';c.fillRect(3300,1060,90,14);
+  c.fillStyle='#1d2a30';c.fillRect(3440,990,120,90);c.fillStyle='#6fc3d0';c.fillRect(3448,998,104,74);c.fillStyle='#1d2a30';c.fillRect(3485,1080,30,50);
+  door(c,3700,'ФИЗИКА →','#1f9d55');
+  return cv;
+}
+function drawPhys(){
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  room(c,'#eef0f8','#dde2f0','#cbcdd6');
+  // pendulum stand
+  bench(c,80,880);
+  c.strokeStyle='#36454c';c.lineWidth=14;c.beginPath();c.moveTo(260,1130);c.lineTo(260,720);c.lineTo(520,720);c.stroke();
+  c.lineWidth=4;c.beginPath();c.moveTo(500,720);c.lineTo(600,1000);c.stroke();
+  c.fillStyle='#e8742c';c.beginPath();c.arc(604,1012,34,0,7);c.fill();
+  c.setLineDash([12,12]);c.strokeStyle='#8a9aa0';c.beginPath();c.moveTo(500,720);c.lineTo(500,1030);c.stroke();c.setLineDash([]);
+  text(c,'Маятник',620,700,40,'#14232b');
+  // circuit board
+  c.fillStyle='#ffffff';c.fillRect(1150,660,620,400);c.strokeStyle='#9aa6c4';c.lineWidth=6;c.strokeRect(1150,660,620,400);
+  c.strokeStyle='#14232b';c.lineWidth=8;c.strokeRect(1260,760,400,220);
+  c.fillStyle='#ffffff';c.fillRect(1420,740,80,40);c.strokeRect(1420,740,80,40);
+  c.fillStyle='#ffd166';c.beginPath();c.arc(1660,870,40,0,7);c.fill();c.stroke();
+  c.fillStyle='#ffffff';c.fillRect(1240,830,40,80);c.fillStyle='#14232b';c.fillRect(1236,850,48,8);c.fillRect(1248,880,24,8);
+  text(c,'R',1460,772,30,'#14232b');text(c,'Электр тізбегі',1460,720,36,'#3a63c9');
+  bench(c,1100,820);
+  c.fillStyle='#3a63c9';c.fillRect(1220,1060,140,70);c.fillStyle='#fff';c.fillRect(1240,1072,100,40);text(c,'V',1290,1104,30,'#3a63c9');
+  c.fillStyle='#43b36b';c.fillRect(1440,1070,120,60);
+  // optics bench
+  bench(c,2150,900);
+  c.fillStyle='#4b5d64';c.fillRect(2200,1090,800,16);
+  c.fillStyle='#ffd166';c.beginPath();c.arc(2240,1040,30,0,7);c.fill();
+  c.fillStyle='rgba(90,170,230,.6)';c.beginPath();c.ellipse(2560,1010,18,70,0,0,7);c.fill();
+  c.fillStyle='#ffffff';c.fillRect(2920,940,20,150);
+  c.strokeStyle='rgba(255,209,102,.9)';c.lineWidth=4;c.beginPath();c.moveTo(2240,1040);c.lineTo(2560,960);c.lineTo(2930,1015);c.moveTo(2240,1040);c.lineTo(2560,1060);c.lineTo(2930,1015);c.stroke();
+  text(c,'Оптикалық орындық',2580,860,40,'#14232b');
+  // poster
+  c.fillStyle='#eaf0ff';c.fillRect(3150,660,380,360);c.strokeStyle='#3a63c9';c.lineWidth=8;c.strokeRect(3150,660,380,360);
+  text(c,'ТӘЖІРИБЕ',3340,720,36,'#3a63c9');text(c,'T = 2π√(l/g)',3340,820,46,'#14232b','600');
+  text(c,'l — жіп ұзындығы',3340,900,28,'#56707a','500');text(c,'g ≈ 9,8 м/с²',3340,950,28,'#56707a','500');
+  door(c,3680,'← ХИМИЯ','#0b7f86');
+  return cv;
+}
+
+/* ---------- hotspot content ---------- */
+const svgFlasks='<svg viewBox="0 0 300 120" role="img" aria-label="Колба, стақан, пробирка"><g fill="none" stroke="#0b7f86" stroke-width="3"><path d="M40 20h20v30l25 50H15l25-50z"/><rect x="125" y="40" width="50" height="60"/><rect x="235" y="15" width="16" height="85" rx="8"/></g><g font-family="Arial" font-size="13" fill="currentColor" text-anchor="middle"><text x="50" y="116">колба</text><text x="150" y="116">стақан</text><text x="243" y="116">пробирка</text></g></svg>';
+const svgCircuit='<svg viewBox="0 0 300 140" role="img" aria-label="Электр тізбегінің схемасы"><g fill="none" stroke="#3a63c9" stroke-width="3"><path d="M40 30h220v80H40z"/><rect x="120" y="20" width="60" height="20" fill="#fff"/><circle cx="260" cy="70" r="18" fill="#fff"/><path d="M248 58l24 24M272 58l-24 24"/></g><path d="M32 60h16M36 78h8" stroke="#3a63c9" stroke-width="4"/><g font-family="Arial" font-size="13" fill="currentColor" text-anchor="middle"><text x="150" y="60">R резистор</text><text x="260" y="104">шам</text><text x="40" y="100">ток көзі</text></g></svg>';
+
+const scenes={
+ chem:{name:'Химия зертханасы',draw:drawChem,start:500,spots:[
+  {x:350,y:1050,t:'img',title:'Зертханалық ыдыстар',body:'<p>Колба — сұйықтықты араластыруға және қыздыруға. Стақан — өлшеуге және құюға. Пробирка — аз мөлшердегі реакцияларға.</p>'+svgFlasks},
+  {x:1130,y:700,t:'text',title:'Тақтадағы реакция',body:'<p>Сутегі мен оттегі әрекеттескенде су түзіледі: <b>2H₂ + O₂ → 2H₂O</b>. Бұл қосылу реакциясы, кезінде көп жылу бөлінеді.</p>'},
+  {x:1870,y:860,t:'text',title:'Тартпа шкаф',body:'<p>Улы немесе иісі өткір заттармен жұмыс тартпа шкафта жүргізіледі. Желдеткіш буды бөлмеден сыртқа шығарады, шыны есік бетті қорғайды.</p>'},
+  {x:2805,y:830,t:'steps',title:'Қауіпсіздік ережесі',body:'<ol><li>Қорғаныш көзілдірігі мен халат киіңіз.</li><li>Затты иіскемеңіз, дәмін татпаңыз.</li><li>Қышқылды суға құйыңыз, керісінше емес.</li><li>Жұмыстан кейін қолыңызды жуыңыз.</li></ol>'},
+  {x:2745,y:1170,t:'quiz',title:'Тест сұрағы',q:'Электр құрылғысы жанып кетсе, қандай өрт сөндіргіш қолданылады?',opts:['Су құйылған','Көмірқышқыл газды (CO₂)','Құм толтырылған шелек'],ok:1,exp:'CO₂ өрт сөндіргіші электр тогын өткізбейді, сондықтан ток астындағы құрылғыға қолдануға болады.'},
+  {x:3330,y:1010,t:'text',title:'Микроскоп',body:'<p>Микроскоп кішкентай нысандарды 40–1000 есе үлкейтіп көрсетеді. Препаратты заттық үстелге қойып, алдымен ең кіші үлкейтумен фокустаңыз.</p>'},
+  {x:3850,y:980,t:'go',to:'phys',label:'Физика'}
+ ]},
+ phys:{name:'Физика зертханасы',draw:drawPhys,start:500,spots:[
+  {x:604,y:1012,t:'text',title:'Математикалық маятник',body:'<p>Жіпке ілінген жүк тербеледі. Тербеліс периоды жүктің массасына емес, жіптің ұзындығына байланысты: жіп ұзарса, период артады.</p>'},
+  {x:1460,y:860,t:'img',title:'Электр тізбегі',body:'<p>Тізбек ток көзінен, резистордан, шамнан және сымдардан тұрады. Вольтметр кернеуді өлшейді.</p>'+svgCircuit},
+  {x:2560,y:1010,t:'text',title:'Жинағыш линза',body:'<p>Шам сәулесі линзадан өтіп, экранда бір нүктеге жиналады. Линза мен экран арасындағы қашықтықты өзгертіп, айқын кескін алыңыз.</p>'},
+  {x:3340,y:860,t:'steps',title:'Тәжірибе: маятник периоды',body:'<ol><li>Жіп ұзындығын өлшеңіз (l).</li><li>Маятникті 5–10° бұрышқа ауытқытыңыз.</li><li>10 тербеліс уақытын секундомермен өлшеңіз.</li><li>Периодты есептеңіз: T = t / 10.</li><li>Нәтижені T = 2π√(l/g) формуласымен салыстырыңыз.</li></ol>'},
+  {x:1290,y:1095,t:'quiz',title:'Тест сұрағы',q:'Маятник жібін 4 есе ұзартса, тербеліс периоды қалай өзгереді?',opts:['4 есе артады','2 есе артады','Өзгермейді'],ok:1,exp:'T = 2π√(l/g): ұзындық 4 есе артса, √4 = 2, яғни период 2 есе артады.'},
+  {x:3830,y:980,t:'go',to:'chem',label:'Химия'}
+ ]}
+};
+const kinds={text:'Мәтін белгісі',img:'Сурет белгісі',steps:'Нұсқаулық белгісі',quiz:'Тест белгісі'};
+const icons={text:'i',img:'▣',steps:'≡',quiz:'?'};
+
+/* ---------- three.js viewer ---------- */
+const box=document.getElementById('viewer'),panel=document.getElementById('panel'),hint=document.getElementById('hint');
+if(!window.THREE){box.insertAdjacentHTML('beforeend','<p style="color:#fff;padding:60px 20px;text-align:center">360° көрініс үшін интернет қажет. Бетті қайта жүктеңіз.</p>');return;}
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+box.prepend(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(75,1,.1,1100);
+const geo=new THREE.SphereGeometry(500,64,40);geo.scale(-1,1,1);
+const mat=new THREE.MeshBasicMaterial();const mesh=new THREE.Mesh(geo,mat);scene.add(mesh);
+const textures={};let cur='chem',lon=0,lat=0,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;let spotEls=[];
+const pxToLon=x=>x/W*Math.PI*2;
+function spotVec(s){const phi=pxToLon(s.x),th=s.y/H*Math.PI;return new THREE.Vector3(Math.cos(phi)*Math.sin(th),Math.cos(th),Math.sin(phi)*Math.sin(th)).multiplyScalar(400);}
+function load(id){
+  cur=id;const sc=scenes[id];
+  if(!textures[id]){const t=new THREE.CanvasTexture(sc.draw());t.anisotropy=renderer.capabilities.getMaxAnisotropy();textures[id]=t;}
+  mat.map=textures[id];mat.needsUpdate=true;lon=pxToLon(sc.start);lat=0;
+  document.getElementById('sceneName').textContent=sc.name;
+  spotEls.forEach(e=>e.el.remove());panel.hidden=true;
+  spotEls=sc.spots.map(s=>{const b=document.createElement('button');b.type='button';
+    if(s.t==='go'){b.className='hs t-go';b.innerHTML='<span class="lbl">'+s.label+' →</span>';b.setAttribute('aria-label',s.label+' зертханасына өту');}
+    else{b.className='hs t-'+s.t;b.textContent=icons[s.t];b.setAttribute('aria-label',s.title);}
+    b.addEventListener('pointerdown',e=>e.stopPropagation());
+    b.addEventListener('click',e=>{e.stopPropagation();auto=false;syncRotate();s.t==='go'?load(s.to):open(s);});
+    box.appendChild(b);return{el:b,v:spotVec(s)};});
+}
+function open(s){
+  let h='<button class="close" type="button" aria-label="Жабу">×</button><div class="kind">'+kinds[s.t]+'</div><h3>'+s.title+'</h3>';
+  if(s.t==='quiz'){h+='<p>'+s.q+'</p><div class="opts">'+s.opts.map((o,i)=>'<button type="button" data-i="'+i+'">'+o+'</button>').join('')+'</div><p class="exp" hidden>'+s.exp+'</p>';}
+  else h+=s.body;
+  panel.innerHTML=h;panel.hidden=false;
+  panel.querySelector('.close').onclick=()=>panel.hidden=true;
+  panel.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;b.classList.add(i===s.ok?'ok':'no');panel.querySelector('[data-i="'+s.ok+'"]').classList.add('ok');panel.querySelector('.exp').hidden=false;});
+}
+panel.addEventListener('pointerdown',e=>e.stopPropagation());
+function size(){const w=box.clientWidth,h=box.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<600?85:75;camera.updateProjectionMatrix();}
+new ResizeObserver(size).observe(box);size();
+let drag=null;
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,lon,lat};box.classList.add('drag');box.setPointerCapture(e.pointerId);auto=false;syncRotate();hint.style.opacity=0;});
+box.addEventListener('pointermove',e=>{if(!drag)return;const k=camera.fov/box.clientHeight*Math.PI/180;lon=drag.lon-(e.clientX-drag.x)*k;lat=Math.max(-1.3,Math.min(1.3,drag.lat+(e.clientY-drag.y)*k));});
+const end=()=>{drag=null;box.classList.remove('drag');};box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+box.addEventListener('wheel',e=>{e.preventDefault();camera.fov=Math.max(40,Math.min(95,camera.fov+e.deltaY*.04));camera.updateProjectionMatrix();},{passive:false});
+const btnR=document.getElementById('btnRotate');function syncRotate(){btnR.setAttribute('aria-pressed',auto);}
+btnR.onclick=()=>{auto=!auto;syncRotate();};syncRotate();
+document.getElementById('btnFull').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():box.requestFullscreen&&box.requestFullscreen();if(p&&p.catch)p.catch(()=>{});};
+const v=new THREE.Vector3();
+function frame(){
+  if(auto)lon+=.0012;
+  camera.lookAt(Math.cos(lat)*Math.cos(lon),Math.sin(lat),Math.cos(lat)*Math.sin(lon));
+  renderer.render(scene,camera);
+  const w=box.clientWidth,h=box.clientHeight;
+  spotEls.forEach(s=>{v.copy(s.v).project(camera);const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;s.el.hidden=!vis;if(vis)s.el.style.transform='translate('+((v.x+1)/2*w)+'px,'+((1-v.y)/2*h)+'px) translate(-50%,-50%)';});
+  requestAnimationFrame(frame);
+}
+load('chem');frame();
+})();
+</script>
